@@ -4,8 +4,8 @@ const qrcode = require('qrcode-terminal');
 const client = new Client({
   authStrategy: new LocalAuth(),
   puppeteer: {
-    executablePath: '/usr/bin/google-chrome-stable',  // path to Chrome installed in Docker
-    args: ['--no-sandbox', '--disable-setuid-sandbox'], // necessary for running in Render
+    executablePath: '/usr/bin/google-chrome-stable',
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
   }
 });
 
@@ -18,10 +18,17 @@ client.on('ready', () => {
   console.log('Client is ready!');
 });
 
-client.on('message', msg => {
-  if (msg.body === '!ping') {
-    msg.reply('pong');
-  }
+client.on('auth_failure', msg => {
+  console.error('AUTH FAILURE:', msg);
 });
 
+client.on('disconnected', reason => {
+  console.log('Client was logged out:', reason);
+});
+
+client.on('error', error => {
+  console.error('ERROR:', error);
+});
+
+client.initialize();
 
